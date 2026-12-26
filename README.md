@@ -31,9 +31,12 @@ export TRAIN_FILES=/path/to/train.parquet VAL_FILES=/path/to/validation.parquet
 export CKPT_DIR=/path/to/checkpoints SERVER_URL=http://teacher-host:8000
 export TRAIN_BATCH_SIZE=128 PPO_MINI_BATCH_SIZE=32 MAX_PROMPT_LENGTH=2048
 export PPO_MICRO_BATCH_SIZE_PER_GPU=8 ROLLOUT_N=16 TOTAL_EPOCHS=3
+export FREEZE_VISION_TOWER=true
 export OPSDGATE_OUTCOME_SOURCES=mmpr
 bash examples/run_grpo_opsdgate.sh
 ```
+
+The FSDP launcher freezes the actor vision tower by default (`actor_rollout_ref.actor.freeze_vision_tower=true`). Check the rank-zero log for `[actor model] Vision tower is set to not trainable.` If the log reports `No vision tower found`, check the model wrapper before training. Set `FREEZE_VISION_TOWER=false` explicitly for an unfrozen run.
 
 Batch sizes are global prompts / PPO mini-batch / per-GPU micro-batch. The Qwen3-VL-4B and Qwen2.5-VL-7B defaults are **128 / 32 / 8**. For the reported Qwen runs, the 2,048-token prompt limit filtered out 874 of 8,924 prompts, leaving 8,050. With `drop_last=True`, each epoch uses 62 full batches (7,936 prompts) and skips the final 114 prompts. Three epochs therefore yield 186 training steps. The step count uses the global batch size, not the PPO mini-batch size or rollout count.
 

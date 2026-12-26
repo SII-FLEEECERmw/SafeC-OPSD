@@ -439,8 +439,12 @@ class ActorRolloutRefWorker(Worker, DistProfilerExtension):
                 actor_module = get_peft_model(actor_module, LoraConfig(**lora_config))
 
         self.use_orig_params = fsdp_config.get("use_orig_params", False)
-        if self.config.actor.get("freeze_vision_tower", False):
+        if self.config.actor.get("freeze_vision_tower", True):
             vision_tower = get_vl_model_vision_tower(actor_module)
+            if vision_tower is None:
+                vision_tower = getattr(actor_module, "vision_model", None)
+            if vision_tower is None:
+                vision_tower = getattr(getattr(actor_module, "model", None), "vision_model", None)
             if vision_tower is not None:
                 vision_tower.requires_grad_(False)
                 self.use_orig_params = True

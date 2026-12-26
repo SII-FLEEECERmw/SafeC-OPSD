@@ -18,6 +18,7 @@
 #   TRAIN_BATCH_SIZE=128
 #   PPO_MINI_BATCH_SIZE=32
 #   PPO_MICRO_BATCH_SIZE_PER_GPU=8
+#   FREEZE_VISION_TOWER=true
 #   ROLLOUT_TP_SIZE=2
 #   MAX_PROMPT_LENGTH=2048
 #   MAX_RESPONSE_LENGTH=2048
@@ -39,6 +40,7 @@ TOTAL_EPOCHS="${TOTAL_EPOCHS:-3}"
 TRAIN_BATCH_SIZE="${TRAIN_BATCH_SIZE:-128}"
 PPO_MINI_BATCH_SIZE="${PPO_MINI_BATCH_SIZE:-32}"
 PPO_MICRO_BATCH_SIZE_PER_GPU="${PPO_MICRO_BATCH_SIZE_PER_GPU:-8}"
+FREEZE_VISION_TOWER="${FREEZE_VISION_TOWER:-true}"
 ROLLOUT_TP_SIZE="${ROLLOUT_TP_SIZE:-2}"
 MAX_PROMPT_LENGTH="${MAX_PROMPT_LENGTH:-2048}"
 MAX_RESPONSE_LENGTH="${MAX_RESPONSE_LENGTH:-2048}"
@@ -65,6 +67,7 @@ exec python3 -m verl.trainer.main_ppo \
     data.image_key=images \
     data.shuffle=True \
     actor_rollout_ref.model.path="$MODEL_PATH" \
+    actor_rollout_ref.actor.freeze_vision_tower="$FREEZE_VISION_TOWER" \
     actor_rollout_ref.actor.optim.lr=2e-6 \
     actor_rollout_ref.model.use_remove_padding=True \
     actor_rollout_ref.actor.ppo_mini_batch_size="$PPO_MINI_BATCH_SIZE" \
