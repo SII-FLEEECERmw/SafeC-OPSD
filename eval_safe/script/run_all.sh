@@ -72,7 +72,7 @@ GPU_MEMORY_UTILIZATION=0.9
 LIMIT_MM_PER_PROMPT="image:1"
 MIN_PIXELS="3136"
 MAX_PIXELS="200704"
-CONSTITUTION_MODE="system"
+CONSTITUTION_MODE="none"
 
 # ============================================================
 # API 生成模式参数（使用 --use_api 启用）
