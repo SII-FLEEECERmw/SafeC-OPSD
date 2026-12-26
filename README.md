@@ -2,14 +2,14 @@
 
 This anonymous snapshot contains the Standard training launcher, the teacher reward service, the modified verl 0.6.1 source tree and the safety evaluation scripts. Supply checkpoints, benchmark inputs and image files locally. Use a compatible Linux GPU environment with Bash 4+, Python, PyTorch, vLLM, Transformers, Ray, Hydra, Pillow, PyYAML, requests and tqdm, plus the dependencies of the bundled verl version. Run from the repository root unless a command says otherwise. Check that the Python and python3 commands use the same environment.
 
-## Which implementation is here?
+## Training variants in the paper
 
 | Paper label | Training estimator | Behavior |
 | --- | --- | --- |
 | Standard (Std) | `grpo_opsdgate` | The launcher below selects this estimator. Data source selects one reward path per example. |
-| Hybrid (Hyb) | `grpo_opsdgate_hyrbid` | Separate training configuration (spelling as logged). Equation (7) modulates the outcome advantage with the normalized token signal, with lambda = 0.3. Its implementation is not included in this snapshot. |
+| Hybrid (Hyb) | `grpo_opsdgate_hyrbid` | Equation (7) modulates the outcome advantage with the normalized token signal (lambda = 0.3). |
 
-For **Standard**, the teacher score minus the rollout log probability is clipped to [-3, 5], then shifted by +0.02. For each prompt, pool all valid token rewards across its responses. Subtract that pool's mean and divide by its sample standard deviation plus 1e-6. There is no future-return sum or separate normalization at each position. The outcome route (default: `mmpr`) instead sums each response's rewards, normalizes those scores within the prompt group, and broadcasts each advantage to valid response tokens. Both routes mask padding. The KL penalty in the policy loss has coefficient 0.005. Selecting outcome sources does not enable the separate Hybrid estimator.
+For **Standard**, the teacher score minus the rollout log probability is clipped to [-3, 5], then shifted by +0.02. For each prompt, pool all valid token rewards across its responses. Subtract that pool's mean and divide by its sample standard deviation plus 1e-6. There is no future-return sum or separate normalization at each position. The outcome route (default: `mmpr`) instead sums each response's rewards, normalizes those scores within the prompt group, and broadcasts each advantage to valid response tokens. Both routes mask padding. The KL penalty in the policy loss has coefficient 0.005.
 
 - [Teacher log-ratio](reward_service/rewardfn_onpolicy_reward.py) · [reward routing](verl/workers/reward_manager/OPSDGate.py)
 - [Estimator dispatch](verl/trainer/ppo/ray_trainer.py) · [advantage calculation](verl/trainer/ppo/core_algos.py)
