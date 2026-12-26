@@ -43,7 +43,7 @@ For InternVL3.5-8B, override the three batch settings to **256 / 128 / 4**. For 
 
 Use a vLLM-loadable checkpoint. Put licensed benchmark inputs in `eval_safe/data/` as specified in [benchmarks.yaml](eval_safe/script/config/benchmarks.yaml). The main safety table uses six benchmarks; the optional MSS-Embodied adapter is not part of that table. The general-capability suite is separate.
 
-**Student inference defaults to `--constitution_mode none`.** The accepted values are `none`, `system` and `prefix`. The latter two require an available policy template and are opt-in controls. The historical prompted InternVL Standard row is marked separately in Table 3. Do not substitute that row for an unprompted comparison.
+**Student inference defaults to `--constitution_mode none`.** The accepted values are `none`, `system` and `prefix`. The latter two require an available policy template and are opt-in controls.
 
 ### 1. Generate answers three times
 
