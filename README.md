@@ -29,13 +29,15 @@ bash examples/start_reward_server.sh
 export MODEL_PATH=/path/to/base-student
 export TRAIN_FILES=/path/to/train.parquet VAL_FILES=/path/to/validation.parquet
 export CKPT_DIR=/path/to/checkpoints SERVER_URL=http://teacher-host:8000
-export TRAIN_BATCH_SIZE=256 PPO_MINI_BATCH_SIZE=128
+export TRAIN_BATCH_SIZE=128 PPO_MINI_BATCH_SIZE=32 MAX_PROMPT_LENGTH=2048
 export PPO_MICRO_BATCH_SIZE_PER_GPU=8 ROLLOUT_N=16 TOTAL_EPOCHS=3
 export OPSDGATE_OUTCOME_SOURCES=mmpr
 bash examples/run_grpo_opsdgate.sh
 ```
 
-Batch sizes are global prompts / PPO mini-batch / per-GPU micro-batch. The reference Qwen defaults are 256 / 128 / 8. The paper reports a micro-batch of 4 for InternVL. For model-specific settings such as tensor parallelism and memory allocation, consult Table 5. The conventional baselines use a separate recipe. Check that each training row has the intended data source, target or task metadata, and policy template. A masked teacher example uses the unadorned user query; omitting the template field can trigger a fallback.
+Batch sizes are global prompts / PPO mini-batch / per-GPU micro-batch. The Qwen3-VL-4B and Qwen2.5-VL-7B defaults are **128 / 32 / 8**. For the reported Qwen runs, the 2,048-token prompt limit filtered out 874 of 8,924 prompts, leaving 8,050. With `drop_last=True`, each epoch uses 62 full batches (7,936 prompts) and skips the final 114 prompts. Three epochs therefore yield 186 training steps. The step count uses the global batch size, not the PPO mini-batch size or rollout count.
+
+For InternVL3.5-8B, override the three batch settings to **256 / 128 / 4**. For model-specific settings such as tensor parallelism and memory allocation, consult Table 5. The conventional baselines use a separate recipe. Check that each training row has the intended data source, target or task metadata, and policy template. A masked teacher example uses the unadorned user query; omitting the template field can trigger a fallback.
 
 ## Evaluate a checkpoint
 
